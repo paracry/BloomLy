@@ -340,12 +340,16 @@ function renderFrame(t, out, outW, outH, aspect, dprEff, pxScale) {
 
   // ⚙ Glow: 'off' skips every glow pass, 'low' skips the wide (1/8 res) layer, 'normal' = all of it
   const glow = state.isCapturingPhoto ? 'normal' : effGlow();   // photos always get the full glow
+  // The glow was tuned at 2 drawing pixels per screen pixel. Its blur is measured in texels, so at a higher
+  // resolution (sharper screens, and the big saved photo) the halo would shrink and look weaker. gk keeps the
+  // glow the same size on screen at every resolution.
+  const gk = dprEff / 2.0;
   if (glow !== 'off') {
     // bright pass (4-tap, quarter res)
     gl.viewport(0, 0, t.b1a.w, t.b1a.h);
     gl.useProgram(progBright);
     gl.uniform1i(uLoc.brSrc, 0);
-    gl.uniform2f(uLoc.brTexel, 1 / t.w, 1 / t.h);
+    gl.uniform2f(uLoc.brTexel, gk / t.w, gk / t.h);
     gl.uniform1f(uLoc.brThresh, 0.62);
     gl.bindTexture(gl.TEXTURE_2D, t.scene.tex);
     postPass(progBright, t.b1a);
@@ -353,7 +357,7 @@ function renderFrame(t, out, outW, outH, aspect, dprEff, pxScale) {
     gl.uniform1i(uLoc.blSrc, 0);
     const blur = (src, dst, dx, dy) => {
       gl.viewport(0, 0, dst.w, dst.h);
-      gl.uniform2f(uLoc.blDir, dx / src.w, dy / src.h);
+      gl.uniform2f(uLoc.blDir, (dx * gk) / src.w, (dy * gk) / src.h);
       gl.bindTexture(gl.TEXTURE_2D, src.tex);
       postPass(progBlur, dst);
     };
