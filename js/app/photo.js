@@ -57,7 +57,7 @@ function capturePhoto() {
       const canShareFile = !!(navigator.canShare && navigator.canShare({ files: [file] }));
       $('btn-photo-share').hidden = !canShareFile;
       openSheet('photo-sheet');
-    }, 'image/jpeg', 0.94);
+    }, 'image/jpeg', 1.0);   // 1.0 keeps full colour detail (below it the browser halves the colour resolution)
   }, 30);
 }
 
